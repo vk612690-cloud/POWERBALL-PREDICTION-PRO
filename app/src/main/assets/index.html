@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Powerball Prediction Pro</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d17;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{text-align:center;padding:18px 0}
+.logo{font-size:27px;font-weight:900;color:#f5c451}
+.sub{color:#9da9bd;font-size:12px;letter-spacing:2px}
+.card{
+ background:#151e30;border:1px solid #29354a;
+ border-radius:17px;padding:18px;margin:16px 0;
+}
+h2{font-size:17px;color:#f5c451}
+button{
+ background:linear-gradient(120deg,#f5c451,#d99425);
+ border:0;border-radius:12px;padding:15px;
+ font-weight:bold;width:100%;font-size:15px;color:#17120a;
+ margin-top:12px;
+}
+.balls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:20px 0}
+.ball{
+ width:43px;height:43px;border-radius:50%;
+ background:linear-gradient(145deg,#fff,#cbd1db);
+ color:#101522;display:flex;align-items:center;
+ justify-content:center;font-weight:900;font-size:16px;
+ box-shadow:0 4px 12px #0008;
+}
+.red{background:linear-gradient(145deg,#ff6565,#bd101e);color:white}
+select,input{
+ width:100%;padding:13px;background:#0c1423;
+ color:white;border:1px solid #39465c;border-radius:10px;
+ margin-top:8px;
+}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #29354a}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button{font-size:12px;padding:12px 4px;background:#202c42;color:white}
+.small{font-size:12px;color:#9da9bd}
+#history{font-size:13px;line-height:2}
+footer{text-align:center;color:#7f8ba0;font-size:11px;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">POWERBALL PRO</div>
+ <div class="sub">SMART STATISTICAL ANALYSIS</div>
+</header>
+
+<div class="card">
+ <h2>🎯 Number Generator</h2>
+ <div class="small">Generate Powerball combinations</div>
+ <div id="balls" class="balls">
+  <span class="ball">?</span><span class="ball">?</span>
+  <span class="ball">?</span><span class="ball">?</span>
+  <span class="ball">?</span><span class="ball red">?</span>
+ </div>
+ <label class="small">Number of combinations</label>
+ <select id="count">
+  <option value="1">1 Combination</option>
+  <option value="5">5 Combinations</option>
+  <option value="10">10 Combinations</option>
+  <option value="20">20 Combinations</option>
+ </select>
+ <button onclick="generate()">GENERATE NUMBERS</button>
+ <div id="results"></div>
+</div>
+
+<div class="card">
+ <h2>📊 Statistical Analysis</h2>
+ <div class="stat"><span>White Balls</span><b>1–69</b></div>
+ <div class="stat"><span>Powerball</span><b>1–26</b></div>
+ <div class="stat"><span>Odd / Even</span><b id="oddEven">--</b></div>
+ <div class="stat"><span>Number Sum</span><b id="sum">--</b></div>
+ <div class="stat"><span>Highest Number</span><b id="high">--</b></div>
+</div>
+
+<div class="card">
+ <h2>📈 Number Frequency</h2>
+ <p class="small">Add historical draw numbers to analyze their frequency.</p>
+ <input id="historyInput" placeholder="Example: 5,12,23,44,60,9">
+ <button onclick="analyze()">ANALYZE HISTORY</button>
+ <div id="analysis"></div>
+</div>
+
+<div class="card">
+ <h2>🕘 Generation History</h2>
+ <div id="history">No combinations generated yet.</div>
+</div>
+
+<div class="card">
+ <h2>⚠️ Important Information</h2>
+ <p class="small">
+ This application uses random generation and statistical analysis.
+ Past results cannot predict future lottery results.
+ No winning guarantee is provided.
+ </p>
+</div>
+
+<footer>POWERBALL PREDICTION PRO • VERSION 1.0</footer>
+
+<script>
+function pick(max){
+ return Math.floor(Math.random()*max)+1;
+}
+
+let history=[];
+
+function generate(){
+ const count=Number(document.getElementById("count").value);
+ let output="";
+ let last=[];
+
+ for(let j=0;j<count;j++){
+  let white=[];
+  while(white.length<5){
+   let n=pick(69);
+   if(!white.includes(n))white.push(n);
+  }
+  white.sort((a,b)=>a-b);
+  let red=pick(26);
+  last=white;
+
+  output+=`
+  <div class="balls">
+  ${white.map(n=>`<span class="ball">${n}</span>`).join("")}
+  <span class="ball red">${red}</span>
+  </div>`;
+
+  history.unshift(white.join("-")+" | Powerball: "+red);
+ }
+ document.getElementById("results").innerHTML=output;
+ document.getElementById("balls").innerHTML=
+ last.map(n=>`<span class="ball">${n}</span>`).join("")+
+ `<span class="ball red">NEW</span>`;
+
+ let odd=last.filter(n=>n%2!==0).length;
+ document.getElementById("oddEven").textContent=odd+" Odd / "+(5-odd)+" Even";
+ document.getElementById("sum").textContent=last.reduce((a,b)=>a+b,0);
+ document.getElementById("high").textContent=Math.max(...last);
+
+ document.getElementById("history").innerHTML=
+ history.slice(0,20).map(x=>"<div>"+x+"</div>").join("");
+}
+
+function analyze(){
+ let values=document.getElementById("historyInput").value
+ .split(",").map(x=>Number(x.trim()));
+
+ if(values.length!==6 || values.some(n=>!Number.isInteger(n)) ||
+ values.slice(0,5).some(n=>n<1||n>69) ||
+ values[5]<1||values[5]>26 ||
+ new Set(values.slice(0,5)).size!==5){
+  document.getElementById("analysis").textContent=
+  "Enter 5 unique white balls (1–69), then 1 Powerball (1–26).";
+  return;
+ }
+
+ document.getElementById("analysis").innerHTML=
+ "White Ball Sum: "+values.slice(0,5).reduce((a,b)=>a+b,0)+
+ "<br>Odd White Balls: "+values.slice(0,5).filter(n=>n%2).length+
+ "<br>Even White Balls: "+values.slice(0,5).filter(n=>n%2===0).length+
+ "<br>Powerball: "+values[5];
+}
+</script>
+</body>
+</html>
